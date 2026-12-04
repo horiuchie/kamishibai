@@ -1,0 +1,43 @@
+<section class="page">
+  <h1>二人とも「残り1個」。どちらの注文が通る？</h1>
+  <div class="narration">ミナとソウは別々のスマホで、同じ赤いマグを見つけた。</div>
+  <div class="wari">
+    <figure class="koma full">
+<script type="text/mermaid">
+sequenceDiagram
+    actor M as 🧑 ミナ
+    participant S as 🏬 お店
+    actor Y as 👤 ソウ
+    par ミナの画面
+        M->>S: 赤いマグ、まだある？
+        S-->>M: 残り1個だよ
+    and ソウの画面
+        Y->>S: 赤いマグ、まだある？
+        S-->>Y: 残り1個だよ
+    end
+</script>
+      <figcaption>画面を見ただけでは取り置きは済んでいない。注文時の確認と確保を別々にすると、両方に「在庫あり」と答えてしまうことがある。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="page">
+  <h2>最後の1個を、注文のために取り置く</h2>
+  <div class="narration">二人がほぼ同時に注文した。お店は「在庫があれば1個減らす」を一度の操作にして、途中で別の注文が割り込むのを防ぐ。</div>
+  <div class="wari">
+    <figure class="koma full">
+<script type="text/mermaid">
+sequenceDiagram
+    actor M as 🧑 ミナ
+    participant S as 🏬 お店
+    actor Y as 👤 ソウ
+    M->>S: 1個ください
+    Y->>S: 私も1個ください
+    S->>S: ミナの分を確保。1個から0個へ
+    S-->>M: 注文を受け付けたよ
+    S-->>Y: もう0個。売り切れだよ
+</script>
+      <figcaption>この取り置きが「在庫引当」だ。最後の1個を確保した注文だけが通る。</figcaption>
+    </figure>
+  </div>
+</section>

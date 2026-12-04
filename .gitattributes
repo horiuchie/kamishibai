@@ -1,0 +1,2 @@
+# Preserve the published JavaScript bundle byte-for-byte on every platform.
+kamishibai/assets/mermaid-*/mermaid.min.js binary

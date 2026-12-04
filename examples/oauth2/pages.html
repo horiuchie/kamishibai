@@ -1,0 +1,38 @@
+<section class="page">
+  <h1>パスワードを渡さずに、アプリに写真を見せるには？</h1>
+  <div class="narration">ユイは写真サービスにある一枚を、旅日記アプリに載せたい。</div>
+  <div class="wari">
+    <figure class="koma full">
+<script type="text/mermaid">
+sequenceDiagram
+    participant A as 📔 旅日記アプリ
+    actor Y as 🧑 ユイ
+    participant P as 📷 写真サービス
+    A-->>Y: 写真サービスの許可画面を開くね
+    Y->>P: ここにパスワードを入力してログイン
+    P-->>Y: 旅日記に写真の閲覧を許可する？
+    Y->>P: うん、見ることだけ許可するよ
+</script>
+      <figcaption>ユイがパスワードを入力するのは、写真サービスの画面だけだ。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="page">
+  <h2>旅日記が受け取るのは、写真を読む許可証</h2>
+  <div class="narration">許可すると、写真サービスはブラウザ経由で旅日記に引換券（認可コード）を届ける。</div>
+  <div class="wari">
+    <figure class="koma full">
+<script type="text/mermaid">
+sequenceDiagram
+    participant A as 📔 旅日記のサーバー
+    participant P as 📷 写真サービス
+    A->>P: 引換券を許可証に交換して
+    P-->>A: 閲覧用の許可証（アクセストークン）だよ
+    A->>P: この許可証で、あの写真を見せて
+    P-->>A: 閲覧の許可を確認したよ。この写真をどうぞ！
+</script>
+      <figcaption>写真サービスは写真を渡す前に許可証を確かめる。この許可証で写真は削除できない。</figcaption>
+    </figure>
+  </div>
+</section>

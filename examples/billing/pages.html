@@ -1,0 +1,36 @@
+<section class="page">
+  <h1>プランを変えた月、いくら請求される？</h1>
+  <div class="narration">4月11日午前0時、ミオの動画プランが「基本」から「プレミアム」に切り替わった。</div>
+  <div class="wari">
+    <figure class="koma full">
+<script type="text/mermaid">
+sequenceDiagram
+    actor M as 🎬 ミオ
+    actor B as 🧾 請求係
+    M->>B: 月末にはプレミアムだよね。4月全部がその料金？
+    B-->>M: うちは月末の後払いで、料金は日割りだよ。
+    B-->>M: 11日からがプレミアム。10日までは基本だよ。
+</script>
+    </figure>
+  </div>
+</section>
+
+<section class="page">
+  <h2>4月の請求書には二つの明細が載る</h2>
+  <div class="wari">
+    <figure class="koma full">
+<script type="text/mermaid">
+flowchart TD
+    B["🧾 請求係が4月の30日間を分ける"]
+    Old["4月1日〜10日　基本<br/>月額3,000円 × 10/30 ＝ 1,000円"]
+    New["4月11日〜30日　プレミアム<br/>月額6,000円 × 20/30 ＝ 4,000円"]
+    Bill["🎬 ミオへの請求額　5,000円"]
+    B --> Old
+    B --> New
+    Old --> Bill
+    New --> Bill
+</script>
+      <figcaption>変更日の11日は、プレミアムを使った最初の1日として数える。</figcaption>
+    </figure>
+  </div>
+</section>
