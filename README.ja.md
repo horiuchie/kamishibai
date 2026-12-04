@@ -6,7 +6,37 @@
 
 なじみのない考え方を身近な例え話に置き換え、登場人物の短い会話と Mermaid の図で一つの問いに答える。AIの説明が専門用語ばかりで読みづらいときも、物語を一場面ずつ追うと、要点がすっと頭に入る。
 
+## Codexにインストールする
+
+Codexのチャットに次のメッセージを貼り付ける。
+
+```text
+$skill-installer https://github.com/horiuchie/kamishibai/tree/main/kamishibai にあるスキルをインストールして。
+```
+
+インストールが終わったら、Codexの次のメッセージで `$kamishibai` を試せる。
+
+```text
+$kamishibai 月の途中でプランを変えたら、旧プランと新プランにそれぞれいくら払うの？ 2枚の紙芝居で説明して。
+```
+
+## Claude Codeにインストールする
+
+Node.js 22.20以上を用意し、スキルを使いたいプロジェクトのフォルダで次のコマンドを実行する。この端末のすべてのプロジェクトで使うには、末尾に `--global` を付ける。[Skills CLIのガイド](https://github.com/vercel-labs/skills#install-a-skill)
+
+```sh
+npx skills add horiuchie/kamishibai --skill kamishibai --agent claude-code
+```
+
+そのプロジェクトでClaude Codeを開き、`/kamishibai` に続けて質問を入力する。
+
+```text
+/kamishibai 月の途中でプランを変えたら、旧プランと新プランにそれぞれいくら払うの？ 2枚の紙芝居で説明して。
+```
+
 ## 専門用語をストーリー仕立てにすると
+
+たとえば、OAuth 2.0 と OpenID Connect の仕様を紙芝居にしてみよう。
 
 - **PKCE（OAuth 2.0）は「引換券を守る合言葉」。** アプリは今回だけの秘密の合言葉（`code_verifier`）を作る。先に受付に預けるのは、合言葉から計算した照合用の値（`code_challenge`）だ。引換券（認可コード）を使うときに、アプリは受付に合言葉を伝える。受付は同じ計算をして、預かった値と一致したら許可証を渡す。引換券を拾った人は合言葉を知らないので、許可証を受け取れない。[PKCEの仕様（S256方式）](https://www.rfc-editor.org/rfc/rfc7636.html#section-4.6)
 - **nonce（OpenID Connect）は「今回の注文番号」。** アプリはログインを頼むたびに、新しい注文番号を付けて手元に控える。ログイン先から本人証明書（IDトークン）が届いたら、そこに書かれた番号を控えと照合する。前回の証明書が届いても、番号が違うので取り違えずに済む。[OpenID Connectの仕様](https://openid.net/specs/openid-connect-core-1_0.html#IDTokenValidation)
