@@ -1,6 +1,6 @@
 ---
 name: "kamishibai"
-description: "Turn a specification, discussion, or technical process into a short illustrated story with dialogue and Mermaid diagrams. Make HTML pages readers can flip through in a browser. Use this skill for requests such as “Make this into a picture story,” “Explain this spec as a comic,” or “Show what we decided in the meeting through dialogue and diagrams.”"
+description: "Turn a specification, discussion, or technical process into a short illustrated story with dialogue and Mermaid diagrams. Show the story in chat and provide an HTML copy. Use this skill for requests such as “Make this into a picture story,” “Explain this spec as a comic,” or “Show what we decided in the meeting through dialogue and diagrams.”"
 ---
 
 # kamishibai
@@ -20,7 +20,8 @@ Use simple language and keep the explanation accurate.
 - If the user identifies an audience, choose vocabulary and analogies that draw on that audience’s experience.
 - Ask a question only if the answer would substantially change the explanation. Otherwise, proceed with reasonable assumptions.
 - If the user specifies terms you can use, such as “browser” and “server,” introduce any other technical term with an analogy.
-- Deliver one HTML slide file by default. If the user requests Markdown, deliver a single `.md` file as described in section 6.
+- By default, show the complete story in the chat reply and create an HTML file with the same pages.
+- Honor requests for chat only or HTML only. If the user requests a Markdown file, deliver a single `.md` file as described in section 6.
 
 ## 2. Plan the story
 
@@ -112,7 +113,7 @@ For a specification, show the request, the check, and the result. For a discussi
 
 - Always set Mermaid to `look: handDrawn`.
 - For HTML, `mermaid.initialize` in `assets/slides.html` already sets `look: "handDrawn"`, the `base` theme, character and note colors, journey colors, and fonts. Panels inherit these settings. If you add front matter to change one panel’s colors, keep `look: handDrawn`.
-- For Markdown, start every fenced `mermaid` block with this front matter.
+- In chat and Markdown files, start each fenced `mermaid` block with this front matter.
 
 ```yaml
 ---
@@ -177,7 +178,9 @@ Write a series of `<section class="page">` elements. The template provides the C
 - On phones the layout switches to one column. Readers can scroll sideways inside a wide panel.
 - Readers can turn pages with the left and right arrow keys or the space bar. The page number appears in the lower right. The print layout fits one slide on each portrait A4 sheet.
 
-## 6. Build the story
+## 6. Deliver the story
+
+For the chat reply, present each page in order with a numbered heading (such as `1/2`), its text, and its Mermaid panels in fenced `mermaid` blocks. If the chat client displays diagrams as raw code, present each panel’s dialogue or actions as readable text. For the HTML copy, reuse the same page text and diagram sources. Link or attach the generated HTML file at the end of the reply.
 
 Set `SKILL_DIR` to the absolute path of the directory containing this `SKILL.md`.
 

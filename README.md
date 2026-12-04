@@ -6,6 +6,8 @@ A *kamishibai* is a Japanese picture story told one card at a time. This skill t
 
 Each story uses everyday analogies, short conversations, and Mermaid diagrams to answer one question. When an AI’s explanation is dense with jargon, following the story scene by scene makes the main point easier to grasp.
 
+By default, you can read every page in the chat reply and open an HTML copy of the same story.
+
 ## Install in Codex
 
 Paste this message into a Codex chat.
