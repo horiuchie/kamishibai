@@ -1,0 +1,38 @@
+<section class="page">
+  <h1>How can an app read my photos without my password?</h1>
+  <div class="narration">Yui wants to add a photo from her online library to the Travel Journal app.</div>
+  <div class="wari">
+    <figure class="koma full">
+<script type="text/mermaid">
+sequenceDiagram
+    participant A as 📔 Travel Journal
+    actor Y as 🧑 Yui
+    participant P as 📷 Photo service
+    A-->>Y: I’ll open the photo service’s<br/>permission screen.
+    Y->>P: I’ll enter my password here to sign in.
+    P-->>Y: Allow Travel Journal to view your photos?
+    Y->>P: Yes, viewing only.
+</script>
+      <figcaption>Yui enters her password only on the photo service’s own sign-in screen.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="page">
+  <h2>A token lets Travel Journal read photos</h2>
+  <div class="narration">Once Yui approves, the photo service sends a one-time authorization code back to Travel Journal through her browser.</div>
+  <div class="wari">
+    <figure class="koma full">
+<script type="text/mermaid">
+sequenceDiagram
+    participant A as 📔 Travel Journal server
+    participant P as 📷 Photo service
+    A->>P: Can I exchange this code for a token?
+    P-->>A: Here’s an access token for viewing photos.
+    A->>P: Here’s my token. May I read this photo?
+    P-->>A: It allows viewing. Here’s the photo!
+</script>
+      <figcaption>The photo service checks what the token allows before sending the photo. This token gives Travel Journal no permission to delete photos.</figcaption>
+    </figure>
+  </div>
+</section>

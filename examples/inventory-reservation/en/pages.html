@@ -1,0 +1,50 @@
+<section class="page">
+  <h1>Two screens, one red mug. Who gets it?</h1>
+  <div class="narration">The marketplace stock feed lags by a few minutes, so Mina’s store screen and Sou’s marketplace screen can both show the warehouse’s last red mug. Both channels can accept an order request, but neither displaying “1 left” nor receiving a request reserves the mug.</div>
+  <div class="wari">
+    <figure class="koma full">
+<script type="text/mermaid">
+---
+config:
+  look: handDrawn
+  theme: base
+---
+sequenceDiagram
+    actor M as 🧑 Mina
+    actor C as 📦 Clerk
+    actor S as 👤 Sou
+    par Through the store
+        M->>C: One red mug, please!
+    and Through the marketplace
+        S->>C: I’d like the red mug!
+    end
+</script>
+      <figcaption>Mina orders through the store and Sou through the marketplace. Where should they reserve the last unit so that the two channels cannot promise it twice?</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="page">
+  <h2>The clerk sets one mug aside</h2>
+  <div class="narration">For each request, the shared warehouse checks available stock and records the reservation in one atomic operation, so only one order can claim the mug. Each channel confirms fulfillment only after the warehouse reports a successful reservation.</div>
+  <div class="wari">
+    <figure class="koma full">
+<script type="text/mermaid">
+---
+config:
+  look: handDrawn
+  theme: base
+---
+sequenceDiagram
+    actor M as 🧑 Mina
+    actor C as 📦 Clerk
+    actor S as 👤 Sou
+    C->>C: One left. Set it aside for Mina.
+    C->>C: Sou’s turn. None left.
+    C-->>M: It’s yours, Mina!
+    C-->>S: Sold out, Sou.
+</script>
+      <figcaption>The warehouse commits Mina’s reservation and the change from one available mug to zero together. When Sou’s order is checked, no stock is available to reserve.</figcaption>
+    </figure>
+  </div>
+</section>

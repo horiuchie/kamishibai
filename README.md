@@ -1,13 +1,30 @@
 # kamishibai
 
-`kamishibai` は、仕様や議論、仕組みを、ブラウザでめくって読める紙芝居にするスキルだ。登場人物の短い会話と Mermaid の図で、一つの問いを追いかける。
+**English** · [日本語](README.ja.md)
 
-## 2ページで読めるサンプル
+A *kamishibai* is a Japanese picture story told one card at a time. This skill turns specifications, discussions, and complex topics such as technology and law into illustrated stories.
 
-| 題材 | 紙芝居で答える問い |
+Each story uses everyday analogies, short conversations, and Mermaid diagrams to answer one question. When an AI’s explanation is dense with jargon, following the story scene by scene makes the main point easier to grasp.
+
+## Explaining technical terms through stories
+
+- **PKCE (OAuth 2.0) is like protecting a claim ticket with a secret phrase.** The app creates a fresh secret phrase (`code_verifier`). At first it gives the clerk only a value calculated from the phrase (`code_challenge`). When the app redeems its claim ticket (the authorization code), it tells the clerk the phrase. The clerk repeats the calculation and hands over the pass if the values match. Someone who finds the ticket still needs the secret phrase to use it. [PKCE specification, S256 method](https://www.rfc-editor.org/rfc/rfc7636.html#section-4.6)
+- **A nonce (OpenID Connect) is an order number for this sign-in.** The app puts a fresh order number on each sign-in request and keeps a copy. When the identity provider sends back proof of who signed in (the ID token), the app checks the number against its copy. A reply from an earlier sign-in carries a different number. [OpenID Connect specification](https://openid.net/specs/openid-connect-core-1_0.html#IDTokenValidation)
+
+## A conversation with Codex
+
+An online store and a marketplace sell from the same warehouse. The marketplace stock feed runs a few minutes behind. When both channels receive an order for the last unit, where should the reservation be confirmed? The screenshot shows the Mermaid diagram rendered inside an actual Codex reply.
+
+Mina orders a red mug through the store. Sou orders the same mug through the marketplace. The clerk setting the last mug aside for one order represents the shared warehouse checking stock and recording the reservation in one operation.
+
+![A reader asks how to prevent double reservations across a store and a marketplace. In the first card of the Codex reply, Mina and Sou order the last red mug through different channels from the same warehouse clerk.](docs/images/codex-inventory-en-chat.png)
+
+## Two-page stories
+
+| Topic | The question the story answers |
 | --- | --- |
-| OAuth 2.0 | 写真サービスのパスワードを渡さずに、別のアプリに写真を読む権限を与えるには？ [紙芝居を読む](https://horiuchie.github.io/kamishibai/examples/oauth2/oauth2-manga-offline.html) |
-| 請求処理 | 月の途中でプランを変えたら、請求書のどの期間に、どの料金が載る？ [紙芝居を読む](https://horiuchie.github.io/kamishibai/examples/billing/billing-manga-offline.html) |
-| 在庫引当 | 2人とも「残り1個」を見たのに、なぜ片方の注文だけが成立する？ [紙芝居を読む](https://horiuchie.github.io/kamishibai/examples/inventory-reservation/inventory-reservation-manga-offline.html) |
+| OAuth 2.0 | How can you let another app read your photos without giving it the password to your photo account? [Read the story](examples/oauth2/en/oauth2-manga-offline.html) · [日本語で読む](https://horiuchie.github.io/kamishibai/examples/oauth2/oauth2-manga-offline.html) |
+| Billing | If you switch plans in the middle of a month, which dates and charges appear on your invoice? [Read the story](examples/billing/en/billing-manga-offline.html) · [日本語で読む](https://horiuchie.github.io/kamishibai/examples/billing/billing-manga-offline.html) |
+| Inventory reservation | If the marketplace stock feed lags and both channels receive an order at once, where should the reservation be confirmed to avoid selling the last unit twice? [Read the story](examples/inventory-reservation/en/inventory-reservation-manga-offline.html) · [日本語で読む](https://horiuchie.github.io/kamishibai/examples/inventory-reservation/inventory-reservation-manga-offline.html) |
 
-オフラインで読むときは、各作品のフォルダにある `*-manga-offline.html` を **Download raw file** で保存する。[HTMLファイル一覧](examples/)
+To read offline, open a `*-manga-offline.html` file on GitHub and select **Download raw file**. Each story folder contains the Japanese edition and an `en/` folder for the English edition. [Browse the HTML files](examples/)

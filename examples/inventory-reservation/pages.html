@@ -1,43 +1,51 @@
 <section class="page">
-  <h1>二人とも「残り1個」。どちらの注文が通る？</h1>
-  <div class="narration">ミナとソウは別々のスマホで、同じ赤いマグを見つけた。</div>
+  <h1>最後の赤いマグは誰のもの？</h1>
+  <div class="narration">モールへの在庫反映は数分遅れ、自社ECもモールも、共有倉庫にあと1個の赤いマグ（同じSKU）への注文を受け付けられる。画面に「残り1点」と出ても、注文を受け付けても、マグはまだ取り置かれていない。</div>
   <div class="wari">
     <figure class="koma full">
 <script type="text/mermaid">
+---
+config:
+  look: handDrawn
+  theme: base
+---
 sequenceDiagram
     actor M as 🧑 ミナ
-    participant S as 🏬 お店
-    actor Y as 👤 ソウ
-    par ミナの画面
-        M->>S: 赤いマグ、まだある？
-        S-->>M: 残り1個だよ
-    and ソウの画面
-        Y->>S: 赤いマグ、まだある？
-        S-->>Y: 残り1個だよ
+    actor W as 📦 倉庫係
+    actor S as 👤 ソウ
+    Note over M,S: どちらの画面にも「残り1点」
+    par 自社ECから
+        M->>W: 赤いマグをひとつ！
+    and モールから
+        S->>W: 私もひとつ！
     end
 </script>
-      <figcaption>画面を見ただけでは取り置きは済んでいない。注文時の確認と確保を別々にすると、両方に「在庫あり」と答えてしまうことがある。</figcaption>
+      <figcaption>自社ECから届くミナの注文と、モールから届くソウの注文。どこで最後の1点を確保すれば、両方に約束せずに済む？</figcaption>
     </figure>
   </div>
 </section>
 
 <section class="page">
-  <h2>最後の1個を、注文のために取り置く</h2>
-  <div class="narration">二人がほぼ同時に注文した。お店は「在庫があれば1個減らす」を一度の操作にして、途中で別の注文が割り込むのを防ぐ。</div>
+  <h2>倉庫でひとつ、取り置く</h2>
+  <div class="narration">共有倉庫では、空きがあるかの確認と、その1個を注文に確保する記録（引当）を、別の注文が割り込めない一回の処理で行う。自社ECもモールも倉庫の返事を待ち、引当に成功した注文だけ出荷を確約する。</div>
   <div class="wari">
     <figure class="koma full">
 <script type="text/mermaid">
+---
+config:
+  look: handDrawn
+  theme: base
+---
 sequenceDiagram
     actor M as 🧑 ミナ
-    participant S as 🏬 お店
-    actor Y as 👤 ソウ
-    M->>S: 1個ください
-    Y->>S: 私も1個ください
-    S->>S: ミナの分を確保。1個から0個へ
-    S-->>M: 注文を受け付けたよ
-    S-->>Y: もう0個。売り切れだよ
+    actor W as 📦 倉庫係
+    actor S as 👤 ソウ
+    W->>W: 空き1個。ミナの分に取り置く
+    W->>W: ソウの分は……もう空きがない
+    W-->>M: 取れたよ。届けるね！
+    W-->>S: ごめんね、売り切れだ
 </script>
-      <figcaption>この取り置きが「在庫引当」だ。最後の1個を確保した注文だけが通る。</figcaption>
+      <figcaption>ミナの引当記録と販売可能数の更新（1個から0個）を一緒に確定する。次のソウの注文に引き当てられる在庫は0個だ。</figcaption>
     </figure>
   </div>
 </section>

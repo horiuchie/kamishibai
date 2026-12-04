@@ -9,6 +9,7 @@
 *{box-sizing:border-box}
 html{scroll-snap-type:y proximity;scroll-behavior:smooth}
 body{margin:0;background:#ece6d9;color:var(--ink);font-family:var(--font)}
+html[lang="en"] noscript [lang="ja"],html[lang="ja"] noscript [lang="en"]{display:none}
 .page{min-height:100vh;scroll-snap-align:start;display:flex;flex-direction:column;gap:14px;padding:28px 4vw 48px;max-width:1500px;margin:0 auto}
 .page>h1{font-size:clamp(28px,5vw,52px);margin:18vh 0 0}
 .page>h2{font-size:clamp(20px,3vw,30px);margin:0}
@@ -53,7 +54,10 @@ body{margin:0;background:#ece6d9;color:var(--ink);font-family:var(--font)}
 
 </head>
 <body>
-<noscript><p>漫画の図を表示するには、このページで JavaScript を有効にしてください。</p></noscript>
+<noscript>
+  <p lang="ja">漫画の図を表示するには、このページで JavaScript を有効にしてください。</p>
+  <p lang="en">Enable JavaScript to see the diagrams in this story.</p>
+</noscript>
 <section class="page">
   <h1>パスワードを渡さずに、アプリに写真を見せるには？</h1>
   <div class="narration">ユイは写真サービスにある一枚を、旅日記アプリに載せたい。</div>
@@ -131,6 +135,20 @@ if (!document.querySelector('script[type="text/mermaid"]')) prepareDiagramsForPr
 <script class="mm" src="https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.min.js"></script>
 <script class="mm">
 (async () => {
+  const messages = document.documentElement.lang === "en" ? {
+    embeddedMermaid: "the Mermaid script embedded in this HTML file",
+    loadError: source => `Could not load Mermaid. Check the script source (${source}).`,
+    noPanels: "This story has no Mermaid panels.",
+    invalidLook: "Set the Mermaid look to handDrawn.",
+    panel: "Panel",
+  } : {
+    embeddedMermaid: "HTML に同梱した Mermaid",
+    loadError: source => `Mermaid を読み込めなかった。読み込み先を確認すること（${source}）。`,
+    noPanels: "Mermaid のコマが1つもない。",
+    invalidLook: "look に handDrawn を指定すること。",
+    panel: "コマ",
+  };
+
   function errorMessage(message) {
     const notice = document.createElement("pre");
     notice.className = "err";
@@ -141,8 +159,8 @@ if (!document.querySelector('script[type="text/mermaid"]')) prepareDiagramsForPr
   try {
     if (!globalThis.mermaid) {
       const url = document.querySelector("script.mm[src]").getAttribute("src");
-      const source = url.startsWith("data:") ? "HTML に同梱した Mermaid" : url;
-      throw new Error("Mermaid を読み込めなかった。読み込み先を確認すること（" + source + "）。");
+      const source = url.startsWith("data:") ? messages.embeddedMermaid : url;
+      throw new Error(messages.loadError(source));
     }
     mermaid.initialize({
       startOnLoad: false, suppressErrorRendering: true, theme: "base", look: "handDrawn",
@@ -155,14 +173,14 @@ if (!document.querySelector('script[type="text/mermaid"]')) prepareDiagramsForPr
       }
     });
     const diagrams = document.querySelectorAll('script[type="text/mermaid"]');
-    if (!diagrams.length) throw new Error("Mermaid のコマが1つもない。");
+    if (!diagrams.length) throw new Error(messages.noPanels);
     for (const [index, script] of diagrams.entries()) {
       try {
         const source = script.textContent.trim();
         if (source.startsWith("---") || source.includes("%%{")) {
           const { config } = await mermaid.parse(source);
           if (config?.look !== undefined && config.look !== "handDrawn") {
-            throw new Error("look に handDrawn を指定すること。");
+            throw new Error(messages.invalidLook);
           }
         }
         const { svg } = await mermaid.render("koma" + index, source);
@@ -170,7 +188,7 @@ if (!document.querySelector('script[type="text/mermaid"]')) prepareDiagramsForPr
         const diagram = script.nextElementSibling;
         diagram.style.setProperty("--diagram-width", diagram.viewBox.baseVal.width + "px");
       } catch (error) {
-        script.after(errorMessage("コマ " + (index + 1) + ": " + (error.message || error)));
+        script.after(errorMessage(messages.panel + " " + (index + 1) + ": " + (error.message || error)));
       }
       script.remove();
     }

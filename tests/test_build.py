@@ -40,7 +40,9 @@ class BuildTests(unittest.TestCase):
         result = self.run_builder("pages.html", "漫画", "manga.html")
 
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn(PAGES, (self.work / "manga.html").read_text(encoding="utf-8"))
+        document = (self.work / "manga.html").read_text(encoding="utf-8")
+        self.assertIn('<html lang="ja">', document)
+        self.assertIn(PAGES, document)
         self.assertEqual(existing.read_bytes(), original)
 
     def test_static_build_embeds_local_javascript_and_keeps_diagram_source(self):
@@ -55,6 +57,19 @@ class BuildTests(unittest.TestCase):
         self.assertIn(f';base64,{encoded}"', offline)
         self.assertNotIn(f'src="{mermaid.name}"', offline)
         self.assertIn(PAGES, offline)
+
+    def test_english_reader_in_both_editions(self):
+        (self.work / "local-mermaid.js").write_text("globalThis.mermaid = {};", encoding="utf-8")
+        result = self.run_builder("pages.html", "My story", "story.html", "--lang", "en",
+                                  "--static", mermaid_url="local-mermaid.js")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for name in ("story.html", "story.static.html"):
+            with self.subTest(name=name):
+                document = (self.work / name).read_text(encoding="utf-8")
+                self.assertIn('<html lang="en">', document)
+                self.assertIn('<p lang="en">Enable JavaScript', document)
+                self.assertIn(PAGES, document)
 
     def test_missing_mermaid_reports_failure_and_preserves_static_html(self):
         existing = self.work / "manga.static.html"

@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How can an app read my photos without my password?</title>
+<style>
+:root{--ink:#2b2b2b;--paper:#fffdf7;--accent:#e85d4a;--font:"Hiragino Maru Gothic ProN","BIZ UDPGothic","Noto Sans JP",sans-serif}
+*{box-sizing:border-box}
+html{scroll-snap-type:y proximity;scroll-behavior:smooth}
+body{margin:0;background:#ece6d9;color:var(--ink);font-family:var(--font)}
+html[lang="en"] noscript [lang="ja"],html[lang="ja"] noscript [lang="en"]{display:none}
+.page{min-height:100vh;scroll-snap-align:start;display:flex;flex-direction:column;gap:14px;padding:28px 4vw 48px;max-width:1500px;margin:0 auto}
+.page>h1{font-size:clamp(28px,5vw,52px);margin:18vh 0 0}
+.page>h2{font-size:clamp(20px,3vw,30px);margin:0}
+.page>h2::before{content:"";display:inline-block;width:.45em;height:1em;background:var(--accent);margin-right:.4em;vertical-align:-.12em}
+.narration{align-self:flex-start;background:var(--ink);color:#fff;padding:6px 14px;font-size:15px;transform:rotate(-1deg)}
+.wari{flex:1;display:grid;gap:16px;grid-template-columns:repeat(var(--cols,1),minmax(0,1fr));align-items:stretch}
+.w2{--cols:2}.w3{--cols:3}.full{grid-column:1/-1}.span2{grid-column:span 2}
+.koma{margin:0;background:var(--paper);border:3px solid var(--ink);border-radius:4px;padding:14px;box-shadow:5px 5px 0 var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow-x:auto}
+.koma svg{max-width:100%;height:auto}
+.koma figcaption{align-self:stretch;margin-top:10px;padding:6px 12px;background:#fff;border:2px solid var(--ink);border-radius:999px;font-size:14px;text-align:center}
+.text{background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px 22px;font-size:17px;line-height:1.8}
+.text table{border-collapse:collapse;width:100%}.text th,.text td{border:1px solid #b9b2a3;padding:6px 10px;text-align:left;vertical-align:top}.text th{background:#f6efe0}
+.err{color:#b3261e;white-space:pre-wrap;font-size:12px}
+#nav{position:fixed;right:14px;bottom:12px;background:var(--ink);color:#fff;padding:4px 12px;border-radius:999px;font-size:13px}
+@media screen and (max-width:820px){
+  .wari{--cols:1!important}
+  .page>h1{margin-top:8vh}
+  .wari>*{grid-column:auto!important}
+  .koma{align-items:flex-start}
+  .koma>svg{width:var(--diagram-width,100%);max-width:none!important}
+  .koma figcaption{position:sticky;left:0}
+}
+@page{size:A4 portrait;margin:10mm}
+@media print{
+  html{scroll-snap-type:none;scroll-behavior:auto}
+  body{background:#fff}
+  .page{height:276mm;min-height:0;max-width:none;padding:2mm;gap:3mm;break-after:page;break-inside:avoid}
+  .page:last-of-type{break-after:auto}
+  .page>h1,.page>h2{margin:0;font-size:18pt}
+  .narration{font-size:10pt}
+  .wari{min-height:0;grid-auto-rows:minmax(0,1fr);gap:3mm}
+  .wari:has(>:nth-child(2):last-child){grid-template-columns:1fr}
+  .wari:has(>:nth-child(2):last-child)>*{grid-column:1}
+  .koma{min-height:0;padding:2mm;overflow:visible;box-shadow:none}
+  .koma>svg,.print-diagram{width:100%;height:100%;min-height:0;flex:1 1 0;max-width:100%!important;object-fit:contain}
+  .koma>svg:has(+.print-diagram){display:none}
+  .koma figcaption{font-size:9pt;flex:none;margin-top:1mm;padding:1mm}
+  .text{font-size:11pt;line-height:1.4;padding:3mm;box-shadow:none}
+  #nav{display:none}
+}
+</style>
+
+</head>
+<body>
+<noscript>
+  <p lang="ja">漫画の図を表示するには、このページで JavaScript を有効にしてください。</p>
+  <p lang="en">Enable JavaScript to see the diagrams in this story.</p>
+</noscript>
+<section class="page">
+  <h1>How can an app read my photos without my password?</h1>
+  <div class="narration">Yui wants to add a photo from her online library to the Travel Journal app.</div>
+  <div class="wari">
+    <figure class="koma full">
+<script type="text/mermaid">
+sequenceDiagram
+    participant A as 📔 Travel Journal
+    actor Y as 🧑 Yui
+    participant P as 📷 Photo service
+    A-->>Y: I’ll open the photo service’s<br/>permission screen.
+    Y->>P: I’ll enter my password here to sign in.
+    P-->>Y: Allow Travel Journal to view your photos?
+    Y->>P: Yes, viewing only.
+</script>
+      <figcaption>Yui enters her password only on the photo service’s own sign-in screen.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="page">
+  <h2>A token lets Travel Journal read photos</h2>
+  <div class="narration">Once Yui approves, the photo service sends a one-time authorization code back to Travel Journal through her browser.</div>
+  <div class="wari">
+    <figure class="koma full">
+<script type="text/mermaid">
+sequenceDiagram
+    participant A as 📔 Travel Journal server
+    participant P as 📷 Photo service
+    A->>P: Can I exchange this code for a token?
+    P-->>A: Here’s an access token for viewing photos.
+    A->>P: Here’s my token. May I read this photo?
+    P-->>A: It allows viewing. Here’s the photo!
+</script>
+      <figcaption>The photo service checks what the token allows before sending the photo. This token gives Travel Journal no permission to delete photos.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<div id="nav"></div>
+<script>
+const printDiagrams = new Map();
+async function prepareDiagramsForPrint() {
+  // Chromium can fail to print a deck of filtered Mermaid SVGs and emoji together.
+  // Rasterize only the filtered diagrams so conversation text stays selectable.
+  const diagrams = document.querySelectorAll(".koma > svg:has(filter)");
+  await Promise.allSettled(Array.from(diagrams, async diagram => {
+    const { width, height } = diagram.viewBox.baseVal;
+    const scale = Math.min(2, 2400 / Math.max(width, height));
+    const canvas = document.createElement("canvas");
+    canvas.className = "print-diagram";
+    canvas.width = Math.ceil(width * scale);
+    canvas.height = Math.ceil(height * scale);
+    const copy = diagram.cloneNode(true);
+    copy.setAttribute("width", canvas.width);
+    copy.setAttribute("height", canvas.height);
+    copy.style.maxWidth = "none";
+    const image = new Image();
+    image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(copy));
+    await image.decode();
+    canvas.getContext("2d").drawImage(image, 0, 0);
+    printDiagrams.set(diagram, canvas);
+  }));
+  document.body.dataset.printReady = "1";
+}
+addEventListener("beforeprint", () => {
+  for (const [diagram, canvas] of printDiagrams) diagram.after(canvas);
+});
+addEventListener("afterprint", () => {
+  for (const canvas of printDiagrams.values()) canvas.remove();
+});
+delete document.body.dataset.printReady;
+if (!document.querySelector('script[type="text/mermaid"]')) prepareDiagramsForPrint();
+</script>
+<script class="mm" src="https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.min.js"></script>
+<script class="mm">
+(async () => {
+  const messages = document.documentElement.lang === "en" ? {
+    embeddedMermaid: "the Mermaid script embedded in this HTML file",
+    loadError: source => `Could not load Mermaid. Check the script source (${source}).`,
+    noPanels: "This story has no Mermaid panels.",
+    invalidLook: "Set the Mermaid look to handDrawn.",
+    panel: "Panel",
+  } : {
+    embeddedMermaid: "HTML に同梱した Mermaid",
+    loadError: source => `Mermaid を読み込めなかった。読み込み先を確認すること（${source}）。`,
+    noPanels: "Mermaid のコマが1つもない。",
+    invalidLook: "look に handDrawn を指定すること。",
+    panel: "コマ",
+  };
+
+  function errorMessage(message) {
+    const notice = document.createElement("pre");
+    notice.className = "err";
+    notice.textContent = message;
+    return notice;
+  }
+
+  try {
+    if (!globalThis.mermaid) {
+      const url = document.querySelector("script.mm[src]").getAttribute("src");
+      const source = url.startsWith("data:") ? messages.embeddedMermaid : url;
+      throw new Error(messages.loadError(source));
+    }
+    mermaid.initialize({
+      startOnLoad: false, suppressErrorRendering: true, theme: "base", look: "handDrawn",
+      themeVariables: {
+        fontFamily: getComputedStyle(document.documentElement).getPropertyValue("--font"),
+        actorBkg: "#FFF4D6", actorBorder: "#B8860B", actorTextColor: "#5A3E00",
+        noteBkgColor: "#FFFDE7", noteBorderColor: "#F2C94C",
+        labelBoxBkgColor: "#FFE0E0", labelBoxBorderColor: "#E57373", labelTextColor: "#8B1A1A",
+        fillType0: "#FFF4D6", fillType1: "#E3F2FD", fillType2: "#EDE7F6", fillType3: "#E8F5E9"
+      }
+    });
+    const diagrams = document.querySelectorAll('script[type="text/mermaid"]');
+    if (!diagrams.length) throw new Error(messages.noPanels);
+    for (const [index, script] of diagrams.entries()) {
+      try {
+        const source = script.textContent.trim();
+        if (source.startsWith("---") || source.includes("%%{")) {
+          const { config } = await mermaid.parse(source);
+          if (config?.look !== undefined && config.look !== "handDrawn") {
+            throw new Error(messages.invalidLook);
+          }
+        }
+        const { svg } = await mermaid.render("koma" + index, source);
+        script.insertAdjacentHTML("afterend", svg);
+        const diagram = script.nextElementSibling;
+        diagram.style.setProperty("--diagram-width", diagram.viewBox.baseVal.width + "px");
+      } catch (error) {
+        script.after(errorMessage(messages.panel + " " + (index + 1) + ": " + (error.message || error)));
+      }
+      script.remove();
+    }
+  } catch (error) {
+    document.body.prepend(errorMessage(error.message || error));
+  } finally {
+    await prepareDiagramsForPrint();
+    document.body.dataset.ready = "1";
+  }
+})();
+</script>
+<script>
+(() => {
+  const pages = [...document.querySelectorAll(".page")], nav = document.getElementById("nav");
+  const cur = () => Math.max(0, pages.findIndex(p => p.getBoundingClientRect().bottom > innerHeight / 2));
+  const show = () => { nav.textContent = (cur() + 1) + " / " + pages.length; };
+  addEventListener("scroll", show, { passive: true }); show();
+  addEventListener("keydown", e => {
+    const d = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, " ": 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    pages[Math.min(pages.length - 1, Math.max(0, cur() + d))].scrollIntoView();
+  });
+})();
+</script>
+</body>
+</html>

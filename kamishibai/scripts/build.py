@@ -19,6 +19,7 @@ ASSETS = Path(__file__).resolve().parent.parent / "assets"
 MERMAID_VERSION = "12.4.1"
 VENDOR = ASSETS / f"mermaid-{MERMAID_VERSION}"
 CDN = f"https://cdn.jsdelivr.net/npm/mermaid@{MERMAID_VERSION}/dist/mermaid.min.js"
+LANGUAGES = ("ja", "en")
 
 
 class MangaPages(HTMLParser):
@@ -100,8 +101,11 @@ def mermaid_notices() -> str:
     return '<template id="mermaid-notices"><pre>\n' + "\n".join(notices) + "</pre></template>"
 
 
-def build(pages: str, title: str, out: Path, static: bool) -> None:
+def build(pages: str, title: str, out: Path, static: bool, lang: str = "ja") -> None:
+    if lang not in LANGUAGES:
+        raise ValueError(f"Unsupported reader language: {lang}")
     template = (ASSETS / "slides.html").read_text(encoding="utf-8")
+    template = template.replace("{{LANG}}", lang)
     source = os.environ.get("MERMAID_URL")
 
     def document(script_url: str, notices: str) -> str:
@@ -128,6 +132,7 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="原稿のページ数・コマ数と手描き設定を確認する")
     mode.add_argument("--static", action="store_true", help="Mermaid 本体を埋め込んだオフライン版も作る")
+    parser.add_argument("--lang", choices=LANGUAGES, default="ja", help="reader language (default: ja)")
     parser.add_argument("pages", type=Path)
     parser.add_argument("title", nargs="?")
     parser.add_argument("out", type=Path, nargs="?")
@@ -142,6 +147,6 @@ if __name__ == "__main__":
         if args.check:
             print(f"簡易検査OK: {page_count}ページ、{diagram_count}コマ")
         else:
-            build(pages, args.title, args.out, args.static)
+            build(pages, args.title, args.out, args.static, args.lang)
     except (OSError, UnicodeError) as error:
         sys.exit(f"エラー: {error}")

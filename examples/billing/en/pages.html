@@ -1,0 +1,36 @@
+<section class="page">
+  <h1>What’s the bill when I switch plans mid-month?</h1>
+  <div class="narration">At midnight on April 11, Mio’s streaming plan switches from Basic to Premium.</div>
+  <div class="wari">
+    <figure class="koma full">
+<script type="text/mermaid">
+sequenceDiagram
+    actor M as 🎬 Mio
+    actor B as 🧾 Billing clerk
+    M->>B: I’ll end April on Premium.<br/>Do I pay that rate for all of April?
+    B-->>M: We bill at month’s end.<br/>Each day counts at that day’s plan rate.
+    B-->>M: Basic through April 10.<br/>Premium starting April 11.
+</script>
+    </figure>
+  </div>
+</section>
+
+<section class="page">
+  <h2>Two line items on the April invoice</h2>
+  <div class="wari">
+    <figure class="koma full">
+<script type="text/mermaid">
+flowchart TD
+    B["🧾 The billing clerk splits April’s 30 days"]
+    Old["April 1–10 · Basic<br/>¥3,000 per month × 10/30 = ¥1,000"]
+    New["April 11–30 · Premium<br/>¥6,000 per month × 20/30 = ¥4,000"]
+    Bill["🎬 Mio’s total bill is ¥5,000"]
+    B --> Old
+    B --> New
+    Old --> Bill
+    New --> Bill
+</script>
+      <figcaption>The day of the switch, April 11, counts as the first day on Premium.</figcaption>
+    </figure>
+  </div>
+</section>

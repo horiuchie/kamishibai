@@ -11,11 +11,19 @@ SAMPLES = ("oauth2", "billing", "inventory-reservation")
 MERMAID = ROOT / "kamishibai" / "assets" / "mermaid-12.4.1"
 
 
+def sample_folders():
+    for sample in SAMPLES:
+        folder = EXAMPLES / sample
+        yield sample, "ja", folder
+        yield sample, "en", folder / "en"
+
+
 class Slides(HTMLParser):
     def __init__(self, document):
         super().__init__()
         self.pages = []
         self.sources = []
+        self.language = None
         self.current_page = None
         self.in_diagram = False
         self.feed(document)
@@ -23,6 +31,8 @@ class Slides(HTMLParser):
 
     def handle_starttag(self, tag, attributes):
         attrs = dict(attributes)
+        if tag == "html":
+            self.language = attrs.get("lang")
         if "src" in attrs:
             self.sources.append((tag, attrs["src"]))
         if tag == "section" and "page" in attrs.get("class", "").split():
@@ -47,25 +57,26 @@ class Slides(HTMLParser):
 
 class SlidesTest(unittest.TestCase):
     def test_editions_preserve_each_two_page_story(self):
-        for sample in SAMPLES:
-            folder = EXAMPLES / sample
+        for sample, language, folder in sample_folders():
             manuscript = (folder / "pages.html").read_text(encoding="utf-8")
             original = Slides(manuscript)
             editions = [folder / f"{sample}-manga-offline.html"]
             if sample == "oauth2":
                 editions.append(folder / "oauth2-manga.html")
             for edition in editions:
-                with self.subTest(edition=edition.name):
+                with self.subTest(edition=edition.name, language=language):
                     self.assertEqual([len(page) for page in original.pages], [1, 1])
                     document = edition.read_text(encoding="utf-8")
                     self.assertTrue(manuscript in document, "完成版に原稿全文が含まれていない")
-                    self.assertEqual(Slides(document).pages, original.pages)
+                    slides = Slides(document)
+                    self.assertEqual(slides.language, language)
+                    self.assertEqual(slides.pages, original.pages)
 
     def test_offline_edition_includes_library_and_notices(self):
         library = (MERMAID / "mermaid.min.js").read_bytes()
-        for sample in SAMPLES:
-            with self.subTest(sample=sample):
-                document = (EXAMPLES / sample / f"{sample}-manga-offline.html").read_text(encoding="utf-8")
+        for sample, language, folder in sample_folders():
+            with self.subTest(sample=sample, language=language):
+                document = (folder / f"{sample}-manga-offline.html").read_text(encoding="utf-8")
                 sources = Slides(document).sources
                 self.assertTrue(all(src.startswith("data:") for _, src in sources), "配布版に外部ファイルの参照がある")
                 scripts = [src for tag, src in sources if tag == "script"]
